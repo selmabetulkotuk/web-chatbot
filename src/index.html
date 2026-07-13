@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Konya Büyükşehir Belediyesi - Huna AI Test</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+
+    <div id="huna-sidebar" class="huna-sidebar hidden">
+        <div class="sidebar-header">
+            <span>Hizmet Alanları</span>
+            <button id="huna-sidebar-close"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="sidebar-menu">
+            <button class="sidebar-item active" data-value="genel"><i class="fas fa-info-circle"></i> Genel Bilgi / Turizm</button>
+            <button class="sidebar-item" data-value="sosyal"><i class="fas fa-hand-holding-heart"></i> Sosyal Yardım</button>
+            <button class="sidebar-item" data-value="kentkart"><i class="fas fa-bus"></i> Kent Kart & Ulaşım</button>
+            <button class="sidebar-item" data-value="imar"><i class="fas fa-building"></i> İmar & Şehircilik</button>
+        </div>
+    </div>
+
+    <div class="mock-website">
+        <header id="site-header">
+            <button id="huna-sidebar-toggle"><i class="fas fa-bars"></i></button>
+            <div class="logo">KONYA BÜYÜKŞEHİR BELEDİYESİ</div>
+        </header>
+        <main>
+            <h1>Huna AI Chatbot Entegrasyon Testi</h1>
+            <p>Konya Büyükşehir Belediyesi Huna AI Entegrasyon Testi.</p>
+        </main>
+    </div>
+    
+    <div class="huna-widget-container">
+        <button id="huna-toggle-btn" class="huna-fab">
+            <i class="fas fa-comments"></i>
+        </button>
+
+        <div id="huna-chat-panel" class="huna-panel hidden">
+            
+            <div class="huna-header" id="huna-chat-header">
+                <div class="huna-brand">
+                    <div class="huna-avatar">H</div>
+                    <div>
+                        <h3>Huna AI</h3>
+                        <span id="huna-subtitle">KBB Dijital Asistanı</span>
+                    </div>
+                </div>
+                <button id="huna-close-btn" class="huna-close-x"><i class="fas fa-times"></i></button>
+            </div>
+
+            <div class="huna-chat-body">
+                <div class="message bot">
+                    <div class="msg-bubble" id="huna-welcome-bubble">
+                        Merhaba! Ben Konya Büyükşehir Belediyesi yapay zeka asistanı Huna. Size genel bilgiler sunmak ve sorularınızı yanıtlamak için buradayım. Nasıl yardımcı olabilirim? 🌟
+                    </div>
+                </div>
+            </div>
+
+            <div class="huna-input-area">
+                <input type="text" id="huna-user-input" placeholder="Mesajınızı yazın..." autocomplete="off">
+                <button id="huna-send-btn"><i class="fas fa-paper-plane"></i></button>
+            </div>
+        </div>
+    </div>
+    <script src="app.js"></script>
+</body>
