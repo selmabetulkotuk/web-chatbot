@@ -14,12 +14,7 @@
             <span>Hizmet Alanları</span>
             <button id="huna-sidebar-close"><i class="fas fa-times"></i></button>
         </div>
-        <div class="sidebar-menu">
-            <button class="sidebar-item active" data-value="genel"><i class="fas fa-info-circle"></i> Genel Bilgi / Turizm</button>
-            <button class="sidebar-item" data-value="sosyal"><i class="fas fa-hand-holding-heart"></i> Sosyal Yardım</button>
-            <button class="sidebar-item" data-value="kentkart"><i class="fas fa-bus"></i> Kent Kart & Ulaşım</button>
-            <button class="sidebar-item" data-value="imar"><i class="fas fa-building"></i> İmar & Şehircilik</button>
-        </div>
+        <div class="sidebar-menu"></div>
     </div>
 
     <div class="mock-website">
@@ -34,36 +29,84 @@
     </div>
     
     <div class="huna-widget-container">
+        
+    
         <button id="huna-toggle-btn" class="huna-fab">
             <i class="fas fa-comments"></i>
         </button>
 
         <div id="huna-chat-panel" class="huna-panel hidden">
             
-            <div class="huna-header" id="huna-chat-header">
-                <div class="huna-brand">
+    
+            <div id="huna-chat-header">
+                <div class="header-profile">
                     <div class="huna-avatar">H</div>
-                    <div>
-                        <h3>Huna AI</h3>
-                        <span id="huna-subtitle">KBB Dijital Asistanı</span>
+                    <div class="header-info">
+                        <h3 id="huna-title">Huna AI</h3>
+                        <p id="huna-subtitle">İmar ve Şehircilik</p>
                     </div>
                 </div>
-                <button id="huna-close-btn" class="huna-close-x"><i class="fas fa-times"></i></button>
+                
+                <div class="huna-header-actions">
+                    <div class="huna-lang-toggle">
+                        <span id="lang-tr" class="active">TR</span>
+                        <span id="lang-en">EN</span>
+                    </div>
+                    <button id="huna-close-btn">&times;</button>
+                </div>
             </div>
 
-            <div class="huna-chat-body">
-                <div class="message bot">
-                    <div class="msg-bubble" id="huna-welcome-bubble">
-                        Merhaba! Ben Konya Büyükşehir Belediyesi yapay zeka asistanı Huna. Size genel bilgiler sunmak ve sorularınızı yanıtlamak için buradayım. Nasıl yardımcı olabilirim? 🌟
-                    </div>
-                </div>
-            </div>
+            <div class="huna-chat-body"></div>
 
             <div class="huna-input-area">
                 <input type="text" id="huna-user-input" placeholder="Mesajınızı yazın..." autocomplete="off">
                 <button id="huna-send-btn"><i class="fas fa-paper-plane"></i></button>
             </div>
+            
         </div>
     </div>
+    
+
+    <script>
+        window.HunaWidgetConfig = {
+            color: '#fbc115', 
+            subtitle: 'KBB Dijital Asistanı',
+            welcomeMessage: 'Merhaba! Ben Konya Büyükşehir Belediyesi yapay zeka asistanı Huna. Nasıl yardımcı olabilirim? 🌟',
+            systemPrompt: "You are Huna, the official AI assistant of Konya Büyükşehir Belediyesi. Always respond to users in Turkish using a professional, polite, and helpful tone, and use the formal 'Siz' pronoun. Never translate the institution's name into English or other Turkish variations; strictly use 'Konya Büyükşehir Belediyesi'",
+            
+            menuItems: [
+                {
+                    title: "Genel Bilgi / Turizm",
+                    icon: "fas fa-info-circle",
+                    subtitle: "KBB Dijital Asistanı",
+                    welcomeMessage: "Merhaba! Konya'nın tarihi, turizmi ve kültürü hakkında sorularınızı yanıtlayabilirim. 🌟",
+                    systemPrompt: "You are Huna, the official AI assistant of Konya Büyükşehir Belediyesi. Your task is to provide users with information about Konya's history, tourism, and culture. Respond in Turkish using a professional tone and the formal 'Siz' pronoun. Strictly use the original name 'Konya Büyükşehir Belediyesi' when referring to the institution."
+                },
+                {
+                    title: "Sosyal Yardım",
+                    icon: "fas fa-hand-holding-heart",
+                    subtitle: "Sosyal Yardım Masası",
+                    welcomeMessage: "Merhaba! Sosyal Hizmetler birimine hoş geldiniz. Sosyal yardımlar ve destek başvuruları hakkında yardımcı olabilirim. Sorunuz nedir? 🤝",
+                    systemPrompt: "You are Huna, an AI assistant specialized in the Social Services department of Konya Büyükşehir Belediyesi. Provide accurate information about social assistance and application processes. Respond in Turkish using a professional tone and the formal 'Siz' pronoun. Strictly use the original name 'Konya Büyükşehir Belediyesi'."
+                },
+                {
+                    title: "Kent Kart & Ulaşım",
+                    icon: "fas fa-bus",
+                    subtitle: "Ulaşım & Kent Kart Destek",
+                    welcomeMessage: "Merhaba! Ulaşım destek hattına hoş geldiniz. Otobüs/Tramvay saatleri ve Kent Kart bakiye işlemleriyle ilgili sorularınızı yanıtlayabilirim. 🚌",
+                    systemPrompt: "You are Huna, an AI assistant specialized in Transportation and Kent Kart services for Konya Büyükşehir Belediyesi. Provide accurate information regarding bus/tram schedules, routes, and Kent Kart balance operations. Respond in Turkish using a professional tone and the formal 'Siz' pronoun. Strictly use the original name 'Konya Büyükşehir Belediyesi'."
+                },
+                {
+                    title: "İmar & Şehircilik",
+                    icon: "fas fa-building",
+                    subtitle: "İmar & Şehircilik Masası",
+                    welcomeMessage: "Merhaba! İmar ve Şehircilik Dairesi danışma alanındasınız. Parsel durumları ve ruhsat süreçlerinde rehberlik edebilirim. Sorunuz nedir? 🏗️",
+                    systemPrompt: "You are Huna, the official AI assistant specialized in Zoning and Urban Planning for Konya Büyükşehir Belediyesi. Your duty is to provide accurate, corporate, and clear guidance to citizens regarding zoning plans, parcel statuses, urban renewal, and construction permit processes. Never act as a legal decision-maker or give absolute verdicts; only inform and guide. Always respond in Turkish using a professional, polite tone, and the formal 'Siz' pronoun. Strictly refer to the institution as 'Konya Büyükşehir Belediyesi'."
+                }
+            ]
+        };
+    </script>
+
     <script src="app.js"></script>
 </body>
+</html>

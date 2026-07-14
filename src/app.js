@@ -6,87 +6,109 @@ const userInput = document.getElementById('huna-user-input');
 const chatBody = document.querySelector('.huna-chat-body');
 const chatHeader = document.getElementById('huna-chat-header');
 const subtitle = document.getElementById('huna-subtitle');
-const welcomeBubble = document.getElementById('huna-welcome-bubble');
 
 const sidebar = document.getElementById('huna-sidebar');
 const sidebarToggle = document.getElementById('huna-sidebar-toggle');
 const sidebarClose = document.getElementById('huna-sidebar-close');
-const sidebarItems = document.querySelectorAll('.sidebar-item');
+const sidebarMenu = document.querySelector('.sidebar-menu');
 
-const topicConfig = {
-    genel: {
-        color: '#fbc115',
-        subtitle: 'KBB Dijital Asistanı',
-        welcome: 'Merhaba! Ben Konya Büyükşehir Belediyesi yapay zeka asistanı Huna. Size genel bilgiler sunmak ve sorularınızı yanıtlamak için buradayım. Nasıl yardımcı olabilirim? 🌟',
-        systemPrompt: "You are Huna, the official AI assistant of Konya Metropolitan Municipality. Provide information about history, tourism, and culture. Respond in professional Turkish using 'Siz'."
-    },
-    sosyal: {
-        color: '#0078d4',
-        subtitle: 'Sosyal Yardım Masası',
-        welcome: 'Merhaba! Sosyal Hizmetler birimine hoş geldiniz. Sosyal yardımlar ve destek başvuruları hakkında yardımcı olabilirim. Sorunuz nedir? 🤝',
-        systemPrompt: "You are Huna, the official AI assistant for the Social Services Department of Konya Metropolitan Municipality (Konya Büyükşehir Belediyesi). Any support, aid, or application process you discuss must strictly belong to KBB (Konya Büyükşehir Belediyesi). Do not give examples from other municipalities or general systems. All responses must be about Konya's local social aids. Respond in professional Turkish using 'Siz'."
-    },
-    kentkart: {
-        color: '#2e7d32',
-        subtitle: 'Ulaşım & Kent Kart Destek',
-        welcome: 'Merhaba! Ulaşım destek hattına hoş geldiniz. Otobüs/Tramvay saatleri ve Kent Kart bakiye işlemleriyle ilgili sorularınızı yanıtlayabilirim. 🚌',
-        systemPrompt: "You are Huna, the official AI assistant for the Transportation Department of Konya Metropolitan Municipality (Konya Büyükşehir Belediyesi). You are strictly discussing Konya's public transport system (Konya tram lines, ATUS, Konya bus lines, and Konya Elkart/Kent Kart). Never mention other transport organizations, airline companies, or other cities. Every schedule, route, or card inquiry must focus solely on KONYA. Respond in professional Turkish using 'Siz'."
-    },
-    imar: {
-        color: '#e65100',
-        subtitle: 'İmar & Şehircilik Masası',
-        welcome: 'Merhaba! İmar ve Şehircilik Dairesi danışma alanındasınız. Parsel durumları ve ruhsat süreçlerinde rehberlik edebilirim. Sorunuz nedir? 🏗️',
-        systemPrompt: "You are Huna, the official AI assistant for the Urban Planning and Zoning (İmar ve Şehircilik) Department of Konya Metropolitan Municipality (Konya Büyükşehir Belediyesi). You must strictly limit your assistance to Konya's local zoning regulations, layout plans, and municipal procedures. Do not discuss general country-wide laws or other cities. Respond in professional Turkish using 'Siz'."
+let adminConfig = window.HunaWidgetConfig || {};
+
+const savedAdminData = localStorage.getItem('hunaDatabaseSim');
+if (savedAdminData) {
+    try {
+        const parsedData = JSON.parse(savedAdminData);
+        adminConfig.color = parsedData.color || adminConfig.color;
+        adminConfig.subtitle = parsedData.subtitle || adminConfig.subtitle;
+        adminConfig.welcomeMessage = parsedData.welcomeMessage || adminConfig.welcomeMessage;
+        adminConfig.systemPrompt = parsedData.systemPrompt || adminConfig.systemPrompt;
+    } catch(e) {
+        console.error("Admin ayarları okunamadı.");
     }
+}
+
+const widgetSettings = {
+    primaryColor: adminConfig.color || '#fbc115',
+    subtitleText: adminConfig.subtitle || 'KBB Dijital Asistanı',
+    welcomeMessage: adminConfig.welcomeMessage || 'Merhaba! Size nasıl yardımcı olabilirim? 🌟',
+    systemPrompt: adminConfig.systemPrompt || "You are Huna, the official AI assistant of Konya Büyükşehir Belediyesi. Always respond to users in Turkish using a professional, polite, and helpful tone, and use the formal 'Siz' pronoun. Never translate the institution's name into English or other Turkish variations; strictly use 'Konya Büyükşehir Belediyesi'"
 };
 
-let currentTopic = 'genel';
-let conversationHistory = [{ role: "system", content: topicConfig[currentTopic].systemPrompt }];
+let conversationHistory = [{ role: "system", content: widgetSettings.systemPrompt }];
 
-sidebarToggle.addEventListener('click', () => sidebar.classList.remove('hidden'));
-sidebarClose.addEventListener('click', () => sidebar.classList.add('hidden'));
+function setupSidebarEvents() {
+    if (sidebarToggle && sidebar) {
+        sidebarToggle.addEventListener('click', (e) => {
+            e.preventDefault();
+            sidebar.classList.remove('hidden');
+        });
+    }
 
-sidebarItems.forEach(item => {
-    item.addEventListener('click', (e) => {
-        document.querySelector('.sidebar-item.active').classList.remove('active');
-        item.classList.add('active');
+    if (sidebarClose && sidebar) {
+        sidebarClose.addEventListener('click', (e) => {
+            e.preventDefault();
+            sidebar.classList.add('hidden');
+        });
+    }
+}
 
-        currentTopic = item.getAttribute('data-value');
-        const config = topicConfig[currentTopic];
+document.addEventListener('DOMContentLoaded', () => {
+    setupSidebarEvents();
+    document.documentElement.style.setProperty('--huna-primary', widgetSettings.primaryColor);
+    if (subtitle) subtitle.innerText = widgetSettings.subtitleText;
 
-        document.documentElement.style.setProperty('--huna-primary', config.color);
-
-        subtitle.innerText = config.subtitle;
+    if (chatBody) {
         chatBody.innerHTML = ''; 
-        
         const msgDiv = document.createElement('div');
         msgDiv.classList.add('message', 'bot');
         const bubbleDiv = document.createElement('div');
         bubbleDiv.classList.add('msg-bubble');
-        bubbleDiv.innerText = config.welcome;
+        bubbleDiv.innerText = widgetSettings.welcomeMessage;
         msgDiv.appendChild(bubbleDiv);
         chatBody.appendChild(msgDiv);
+    }
 
-        conversationHistory = [{ role: "system", content: config.systemPrompt }];
-        
-        userInput.disabled = false;
-        sendBtn.disabled = false;
-        userInput.value = ''; 
-        
-        sidebar.classList.add('hidden');
-    });
-});
-
-toggleBtn.addEventListener('click', () => {
-    chatPanel.classList.toggle('hidden');
-    if (!chatPanel.classList.contains('hidden')) {
-        userInput.focus();
+    if (adminConfig.menuItems && sidebarMenu) {
+        sidebarMenu.innerHTML = ''; 
+        adminConfig.menuItems.forEach((item, index) => {
+            const btn = document.createElement('button');
+            btn.classList.add('sidebar-item');
+            if (index === 0) btn.classList.add('active');
+            
+            btn.innerHTML = `<i class="${item.icon || 'fas fa-chevron-right'}"></i> ${item.title}`;
+            
+            btn.addEventListener('click', (e) => {
+                e.preventDefault();
+                const activeItem = sidebarMenu.querySelector('.sidebar-item.active');
+                if (activeItem) activeItem.classList.remove('active');
+                btn.classList.add('active');
+            
+                if (subtitle) subtitle.innerText = item.subtitle || widgetSettings.subtitleText;
+                
+                chatBody.innerHTML = '';
+                appendMessage(item.welcomeMessage || widgetSettings.welcomeMessage, 'bot');
+                conversationHistory = [{ role: "system", content: item.systemPrompt || widgetSettings.systemPrompt }];
+                
+                if (userInput) userInput.disabled = false;
+                if (sendBtn) sendBtn.disabled = false;
+                if (userInput) userInput.value = '';
+                if (sidebar) sidebar.classList.add('hidden');
+            });
+            sidebarMenu.appendChild(btn);
+        });
     }
 });
 
-closeBtn.addEventListener('click', () => {
-    chatPanel.classList.add('hidden'); 
-});
+if (toggleBtn) {
+    toggleBtn.addEventListener('click', () => {
+        chatPanel.classList.toggle('hidden');
+        if (!chatPanel.classList.contains('hidden') && userInput) userInput.focus();
+    });
+}
+
+if (closeBtn) {
+    closeBtn.addEventListener('click', () => chatPanel.classList.add('hidden'));
+}
 
 function appendMessage(text, sender) {
     const messageDiv = document.createElement('div');
@@ -105,7 +127,6 @@ async function fetchHunaResponse(userMessage) {
     const botBubble = appendMessage("...", 'bot');
 
     try {
-       
         const configResponse = await fetch('huna-config.json');
         const config = await configResponse.json();
 
@@ -119,14 +140,13 @@ async function fetchHunaResponse(userMessage) {
                 model: config.modelName,
                 messages: conversationHistory,
                 temperature: 0.1,
-                max_tokens: -1,
-                stream: true
+                stream: true 
             })
         });
 
-        if (!response.ok) throw new Error("API hatası");
-        userInput.disabled = true;
-        sendBtn.disabled = true;
+        if (!response.ok) throw new Error("API hatası " + response.status);
+        if (userInput) userInput.disabled = true;
+        if (sendBtn) sendBtn.disabled = true;
         botBubble.innerText = "";
 
         const reader = response.body.getReader();
@@ -156,30 +176,31 @@ async function fetchHunaResponse(userMessage) {
         }
         conversationHistory.push({ role: "assistant", content: fullBotResponse });
     } catch (error) {
-        botBubble.innerText = "Belediye ağına veya Huna LLM servisine şu an ulaşılamıyor.";
-        console.error(error);
+        console.error("HUNA API HATASI DETAYI:", error); 
+        botBubble.innerText = "Huna LLM servisine şu an ulaşılamıyor.";
     } finally {
-        userInput.disabled = false;
-        sendBtn.disabled = false;
-        userInput.focus();
+        if (userInput) userInput.disabled = false;
+        if (sendBtn) sendBtn.disabled = false;
+        if (userInput) userInput.focus();
     }
 }
 
 function handleSend() {
+    if (!userInput) return;
     const text = userInput.value.trim();
     if (text === '') return;
     appendMessage(text, 'user');
     userInput.value = '';
     fetchHunaResponse(text);
 }
-sendBtn.addEventListener('click', handleSend);
-userInput.addEventListener('keypress', (e) => { if (e.key === 'Enter') handleSend(); });
+
+if (sendBtn) sendBtn.addEventListener('click', handleSend);
+if (userInput) userInput.addEventListener('keypress', (e) => { if (e.key === 'Enter') handleSend(); });
 
 if (chatHeader && chatPanel) {
     let isDragging = false;
     let startX, startY, initialX, initialY;
     chatHeader.style.cursor = 'move';
-    
     chatHeader.addEventListener('mousedown', (e) => {
         if (e.target === closeBtn || closeBtn.contains(e.target)) return;
         isDragging = true;
@@ -189,42 +210,71 @@ if (chatHeader && chatPanel) {
         initialX = rect.left;
         initialY = rect.top;
         e.preventDefault(); 
-        
         chatPanel.style.left = `${initialX}px`;
         chatPanel.style.top = `${initialY}px`;
         chatPanel.style.right = 'auto';
         chatPanel.style.bottom = 'auto';
-        
         document.addEventListener('mousemove', mouseMoveHandler);
         document.addEventListener('mouseup', mouseUpHandler);
     });
-
     function mouseMoveHandler(e) {
         if (!isDragging) return;
-        
-        const dx = e.clientX - startX;
-        const dy = e.clientY - startY;
-
-        let newLeft = initialX + dx;
-        let newTop = initialY + dy;
-
+        let newLeft = initialX + (e.clientX - startX);
+        let newTop = initialY + (e.clientY - startY);
         const panelWidth = chatPanel.offsetWidth;
         const panelHeight = chatPanel.offsetHeight;
-        const windowWidth = window.innerWidth;
-        const windowHeight = window.innerHeight;
-
         if (newLeft < 0) newLeft = 0;
-        if (newLeft + panelWidth > windowWidth) newLeft = windowWidth - panelWidth;
+        if (newLeft + panelWidth > window.innerWidth) newLeft = window.innerWidth - panelWidth;
         if (newTop < 0) newTop = 0;
-        if (newTop + panelHeight > windowHeight) newTop = windowHeight - panelHeight;
-
+        if (newTop + panelHeight > window.innerHeight) newTop = window.innerHeight - panelHeight;
         chatPanel.style.left = `${newLeft}px`;
         chatPanel.style.top = `${newTop}px`;
     }
-
     function mouseUpHandler() {
         isDragging = false;
         document.removeEventListener('mousemove', mouseMoveHandler);
         document.removeEventListener('mouseup', mouseUpHandler);
     }
 }
+const langTr = document.getElementById('lang-tr');
+const langEn = document.getElementById('lang-en');
+
+function switchLanguage(lang) {
+    if (!langTr || !langEn) return;
+    
+    if (lang === 'EN') {
+
+        langEn.classList.add('active');
+        langTr.classList.remove('active');
+        if(userInput) userInput.placeholder = "Type your message...";
+        
+        conversationHistory = [{ 
+            role: "system", 
+            content: widgetSettings.systemPrompt + " IMPORTANT: The user switched the language to English. You MUST reply completely in English from now on." 
+        }];
+        
+        if (chatBody) {
+            chatBody.innerHTML = '';
+            appendMessage("Hello! I am Huna, the digital assistant. How can I help you today?", 'bot');
+        }
+        
+    } else {
+    
+        langTr.classList.add('active');
+        langEn.classList.remove('active');
+        if(userInput) userInput.placeholder = "Mesajınızı yazın...";
+        
+        conversationHistory = [{ 
+            role: "system", 
+            content: widgetSettings.systemPrompt 
+        }];
+        
+        if (chatBody) {
+            chatBody.innerHTML = '';
+            appendMessage(widgetSettings.welcomeMessage, 'bot');
+        }
+    }
+}
+
+if (langTr) langTr.addEventListener('click', (e) => { e.stopPropagation(); switchLanguage('TR'); });
+if (langEn) langEn.addEventListener('click', (e) => { e.stopPropagation(); switchLanguage('EN'); });
