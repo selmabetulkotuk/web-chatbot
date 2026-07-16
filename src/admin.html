@@ -16,6 +16,18 @@
         .btn-save { background-color: #0288d1; color: white; padding: 12px 20px; border: none; border-radius: 5px; font-size: 16px; cursor: pointer; width: 100%; font-weight: bold; transition: background 0.3s; }
         .btn-save:hover { background-color: #0277bd; }
         .success-msg { display: none; background: #e8f5e9; color: #2e7d32; padding: 10px; border-radius: 5px; margin-top: 15px; text-align: center; font-weight: bold; }
+        
+        
+        #code-preview {
+            background: #2d3436; 
+            color: #a9dc76; 
+            padding: 15px; 
+            border-radius: 5px; 
+            font-size: 13px; 
+            font-family: 'Courier New', Courier, monospace;
+            white-space: pre-wrap; 
+            word-wrap: break-word;
+        }
     </style>
 </head>
 <body>
@@ -30,7 +42,7 @@
 
         <div class="form-group">
             <label>Belediye Birimi (Alt Başlık):</label>
-            <select id="hunaSubtitle" onchange="otomatikPromptDoldur()">
+            <select id="hunaSubtitle">
                 <option value="Genel Asistan">Genel Asistan</option>
                 <option value="İmar ve Şehircilik">İmar ve Şehircilik</option>
                 <option value="Sosyal Hizmetler">Sosyal Hizmetler</option>
@@ -49,6 +61,12 @@
             <textarea id="hunaPrompt" rows="5" placeholder="Sen Konya Büyükşehir asistanısın..."></textarea>
         </div>
 
+       
+        <div class="form-group">
+            <label>Canlı Yapılandırma Kodu:</label>
+            <pre id="code-preview"></pre>
+        </div>
+
         <button class="btn-save" onclick="saveAdminSettings()">Ayarları Kaydet ve Yayınla</button>
         <div id="successBanner" class="success-msg">Ayarlar Başarıyla Uygulandı! Müşteri sayfasını yenileyin.</div>
     </div>
@@ -62,33 +80,49 @@
             "Turizm ve Kültür": "Sen Konya Büyükşehir Belediyesi'nin turizm ve kültür elçisi yapay zeka asistanı Huna'sın. Kullanıcılara Konya'nın tarihi mekanları, müzeleri, Mevlana külliyesi ve yerel lezzetleri hakkında rehberlik yap. Profesyonel ve 'Siz' hitabıyla Türkçe cevap ver."
         };
 
+        function updatePreview() {
+            const config = {
+                color: document.getElementById('hunaColor').value,
+                subtitle: document.getElementById('hunaSubtitle').value,
+                welcomeMessage: document.getElementById('hunaWelcome').value,
+                systemPrompt: document.getElementById('hunaPrompt').value
+            };
+            const codeStr = `window.HunaWidgetConfig = ${JSON.stringify(config, null, 4)};`;
+            document.getElementById('code-preview').textContent = codeStr;
+        }
+
         function otomatikPromptDoldur() {
             const secilenBirim = document.getElementById('hunaSubtitle').value;
             const promptKutusu = document.getElementById('hunaPrompt');
-            
             if(hazirPromptlar[secilenBirim]) {
                 promptKutusu.value = hazirPromptlar[secilenBirim];
             }
+            updatePreview();
         }
+
         document.addEventListener("DOMContentLoaded", () => {
             const savedData = localStorage.getItem('hunaDatabaseSim');
+            
             if(savedData) {
                 const config = JSON.parse(savedData);
                 document.getElementById('hunaColor').value = config.color || '#fbc115';
-                
-
                 if(config.subtitle) {
-                    const selectEl = document.getElementById('hunaSubtitle');
-                    selectEl.value = config.subtitle;
+                    document.getElementById('hunaSubtitle').value = config.subtitle;
                 }
-                
                 document.getElementById('hunaWelcome').value = config.welcomeMessage || '';
                 document.getElementById('hunaPrompt').value = config.systemPrompt || '';
             } else {
                 otomatikPromptDoldur(); 
             }
-        });
 
+            updatePreview(); 
+
+            document.querySelectorAll('input, select, textarea').forEach(el => {
+                el.addEventListener('input', updatePreview);
+            });
+
+            document.getElementById('hunaSubtitle').addEventListener('change', otomatikPromptDoldur);
+        });
 
         function saveAdminSettings() {
             const newConfig = {
@@ -99,6 +133,7 @@
             };
 
             localStorage.setItem('hunaDatabaseSim', JSON.stringify(newConfig));
+
             const banner = document.getElementById('successBanner');
             banner.style.display = 'block';
             setTimeout(() => banner.style.display = 'none', 3000);

@@ -137,6 +137,8 @@ body {
     flex-direction: column;
     overflow: hidden;
     transition: opacity 0.3s ease, transform 0.3s ease;
+
+    text-align: left;
 }
 .huna-panel.hidden {
     opacity: 0;
