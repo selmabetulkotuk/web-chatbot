@@ -21,12 +21,18 @@
     const CHAT_STORAGE_KEY = 'huna_chat_session';
 
     const hostElement = document.createElement('div');
+<<<<<<< HEAD:backend/public/huna-widget.js
 hostElement.id = 'huna-widget-host';
 
 hostElement.style.position = 'absolute';
 hostElement.style.zIndex = '2147483647'; 
 
 document.body.appendChild(hostElement);
+=======
+    hostElement.id = 'huna-widget-host';
+    document.body.appendChild(hostElement);
+
+>>>>>>> dd4700a60f83f928e1b98fb416787fbfdb25cd44:src/huna-widget.js
     const shadow = hostElement.attachShadow({ mode: 'open' });
 
     const template = document.createElement('template');
@@ -273,12 +279,17 @@ document.body.appendChild(hostElement);
         resetChatSession();
     }
 
+<<<<<<< HEAD:backend/public/huna-widget.js
    async function fetchHunaResponse(userMessage) {
         // Kullanıcının mesajını geçmişe ekle ve ekrana yaz
+=======
+    async function fetchHunaResponse(userMessage) {
+>>>>>>> dd4700a60f83f928e1b98fb416787fbfdb25cd44:src/huna-widget.js
         conversationHistory.push({ role: "user", content: userMessage });
         saveChatHistory(); 
         const botBubble = appendMessage("...", 'bot');
 
+<<<<<<< HEAD:backend/public/huna-widget.js
         // Kullanıcı girişini geçici olarak kilitle
         userInput.disabled = true; 
         sendBtn.disabled = true;
@@ -321,6 +332,62 @@ document.body.appendChild(hostElement);
             sendBtn.disabled = false; 
             userInput.focus();
             if (chatBody) chatBody.scrollTop = chatBody.scrollHeight;
+=======
+        try {
+            const configResponse = await fetch('huna-config.json');
+            const config = await configResponse.json();
+
+            const response = await fetch(config.endpoint, {
+                method: 'POST',
+                headers: { 
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${config.apiKey}` 
+                },
+                body: JSON.stringify({
+                    model: config.modelName,
+                    messages: conversationHistory,
+                    temperature: 0.1,
+                    stream: true
+                })
+            });
+
+            if (!response.ok) throw new Error("API hatası");
+            userInput.disabled = true; sendBtn.disabled = true;
+            botBubble.innerText = "";
+
+            const reader = response.body.getReader();
+            const decoder = new TextDecoder("utf-8");
+            let fullBotResponse = "";
+
+            while (true) {
+                const { done, value } = await reader.read();
+                if (done) break;
+                const chunk = decoder.decode(value, { stream: true });
+                const lines = chunk.split('\n');
+                for (const line of lines) {
+                    if (line.startsWith('data: ')) {
+                        const jsonStr = line.slice(6).trim();
+                        if (jsonStr === '[DONE]') break;
+                        try {
+                            const parsed = JSON.parse(jsonStr);
+                            const token = parsed.choices[0].delta.content;
+                            if (token) {
+                                fullBotResponse += token;
+                                botBubble.innerHTML = marked.parse(fullBotResponse);
+                                if (chatBody) chatBody.scrollTop = chatBody.scrollHeight;
+                            }
+                        } catch (e) {}
+                    }
+                }
+            }
+            conversationHistory.push({ role: "assistant", content: fullBotResponse });
+            saveChatHistory();
+        } catch (error) {
+            botBubble.innerText = "Huna LLM servisine şu an ulaşılamıyor.";
+            conversationHistory.pop(); saveChatHistory();
+        } finally {
+            userInput.disabled = false; sendBtn.disabled = false; userInput.focus();
+>>>>>>> dd4700a60f83f928e1b98fb416787fbfdb25cd44:src/huna-widget.js
         }
     }
 
