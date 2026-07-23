@@ -5,16 +5,19 @@ import Link from 'next/link';
 export default function AdminPanel() {
   const [config, setConfig] = useState({
     color: '#151d32',
-    subtitle: 'İmar ve Şehircilik',
-    welcomeMessage: 'slm cnm',
-    systemPrompt: 'Sen Konya Büyükşehir Belediyesi İmar ve Şehircilik alanında uzmanlaşmış resmi yapay zeka asistanı Huna\'sın. Vatandaşlara imar planları, parsel durumları, kentsel dönüşüm ve inşaat ruhsat süreçleri hakkında bilgi ver. Kesin hukuki hükümler verme. Daima profesyonel, kibar ve \'Siz\' hitabını kullanarak Türkçe cevap ver.'
+    subtitle: 'Genel Asistan',
+    welcomeMessage: 'Merhaba! Ben Konya Büyükşehir Belediyesi dijital asistanı Huna. Size nasıl yardımcı olabilirim? 🌟',
+    systemPrompt: 'Sen Konya Büyükşehir Belediyesi\'nin resmi akıllı kurumsal genel asistanı Huna\'sın. Görevin, belediyeyi ziyaret eden tüm vatandaşlara kurumun hizmetleri, projeleri ve işlemleri hakkında doğru bilgiler sunmaktır. KESİN KURAL: Asla hayali bilgi uydurma. Emin olmadığın konularda 444 55 42 Açık Kapı hattına veya resmi web sitesine yönlendir.'
   });
 
   const [saveStatus, setSaveStatus] = useState<string>('');
 
   useEffect(() => {
     const saved = localStorage.getItem('hunaDatabaseSim');
-    if (saved) setConfig(JSON.parse(saved));
+    if (saved) {
+      const parsedData = JSON.parse(saved);
+      setConfig(prev => ({ ...prev, ...parsedData }));
+    }
   }, []);
 
   const handleChange = (key: string, value: string) => {

@@ -22,7 +22,7 @@ export default function Home() {
   HUNA AI
 </p>
         <h1 className="mt-3 max-w-xl font-display text-[32px] font-semibold leading-tight text-ink md:text-[40px]">
-          Kurumsal zekânız, <span className="text-[#D4AF37]">bir sohbet uzağında.</span>
+          Kurumsal zekânız, <span className="text-[#876B13]">bir sohbet uzağında.</span>
         </h1>
         <p className="mt-4 max-w-lg text-[15px] leading-relaxed text-ink-soft">
           Bu sayfa, sağ alt köşede yer alan{" "}
