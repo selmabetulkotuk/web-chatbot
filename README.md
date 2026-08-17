@@ -1,23 +1,73 @@
-# Web Chatbot Widget — Stajyer Projesi
+# Huna AI — Konya Büyükşehir Belediyesi Chatbot Widget'ı
 
-Siteye gomulebilen pop-up chat-bot widgeti.
+Next.js (App Router) + TypeScript + Tailwind CSS ile hazırlanmış, ekranın
+sağ alt köşesinde açılıp kapanan, siyah/altın/gümüş temalı kurumsal chatbot
+widget'ı.
 
-## Mimari
-Temiz mimari icin stajyerler/template reposunu incele (FastAPI Clean Architecture ornegi).
+## Tasarım kimliği
 
-## Baslangic
-- Kendi branchini ac, kucuk commitlerle ilerle.
+- **Renkler:** Onyx siyahı zemin, mat altın (`gold`) birincil vurgu, gümüş
+  (`silver`) ikincil metin/çizgi rengi — teknolojik ve premium bir görünüm.
+- **Tipografi:** Başlıklarda `Space Grotesk` (geometrik, teknolojik
+  karakter), gövde metninde `Inter`, saat/etiket gibi teknik detaylarda
+  `IBM Plex Mono`.
+- **İmza öğe:** Selçuklu taş ve çini işçiliğindeki sekiz kollu yıldız
+  (girih) motifinin altın çizgili yorumu — widget avatarında, açılış
+  düğmesinde ve sohbet panelinin arka planında çok düşük opaklıkla
+  kullanılıyor. Kurumsal kimlikle teknolojik görünümü birleştiren imza
+  detayı budur.
 
+## Widget davranışı
 
----
+- Ekranın sağ alt köşesinde sabit bir açılış düğmesi (FAB) bulunur.
+- İlk ziyarette düğmenin yanında "Huna AI ile sohbet edin" etiketi ve hafif
+  bir nabız (breathe) animasyonu görünür; widget bir kez açıldığında bu
+  teaser kaybolur.
+- Düğmeye tıklandığında panel, düğmenin üzerinde açılır/kapanır şekilde
+  belirir (`animate-panelIn`).
+- **Sık Sorulan Sorular** bölümü panel içinde, mesaj alanı ile giriş kutusu
+  arasında katlanır bir çekmece olarak yer alır; varsayılan olarak açık
+  gelir, başlığa tıklanarak gizlenip tekrar gösterilebilir.
 
-## 📐 Mimari Referansı — `mimari-referans/`
+## Kurulum
 
-Bu klasörde **istediğimiz mimarinin örneği** var: FastAPI **Clean Architecture** şablonu
-(domain / application / api katmanları + ADR'ler + anlatım dokümanları).
+```bash
+npm install
+npm run dev
+```
 
-Kendi projeni yazarken **bu yapıyı örnek al**:
-- `mimari-referans/docs/` — mimari anlatımı (Clean Architecture 101, request lifecycle, ADR'ler)
-- `mimari-referans/services/` — örnek servisler (katmanlı: entities / use_cases / ports / api)
+Tarayıcıda `http://localhost:3000` adresini açın; sağ alt köşedeki altın
+yıldız simgesine tıklayarak widget'ı açın.
 
-> Not: `mimari-referans/` **yalnızca referans** — kendi kodunu repo kökünde, bu yapıyı takip ederek yaz.
+## Yapı
+
+```
+app/admin/page.tsx       admin sayfası
+app/
+  layout.tsx        Font yükleme, genel <html> iskeleti, Huna AI metadata
+  page.tsx           Demo arka plan (kurumun kendi sitesi) + <ChatWidget />
+  globals.css        Temel stiller, altın tonlu seçim/scrollbar
+  api/chat/route.ts  Sohbet uç noktası (demo mantığı)
+components/
+  ChatWidget.tsx      Açılış düğmesi + panel + SSS çekmecesi (ana bileşen)
+  ChatMessage.tsx     Tekil mesaj balonu (altın kullanıcı / onyx bot)
+  SeljukPattern.tsx   İmza geometrik motif (ikon / arka plan deseni)
+lib/
+  botResponses.ts     Anahtar kelime tabanlı demo yanıt mantığı + SSS listesi
+```
+
+## Gerçek bir yapay zekâ servisine bağlama
+
+`app/api/chat/route.ts` içindeki `getBotReply` çağrısını, kurumun bilgi
+tabanına erişimi olan bir LLM servisiyle (ör. Anthropic Claude API) veya
+mevcut bir CRM/İK sistemiyle değiştirerek üretime hazır hale getirebilirsiniz.
+
+## Notlar
+
+- Şu anki sohbet mantığı **demo amaçlıdır**; gerçek belediye verileriyle
+  entegre değildir.
+- Erişilebilirlik: klavye ile odaklanılabilir kontroller, görünür fokus
+  halkası ve `prefers-reduced-motion` desteği mevcuttur.
+- Widget'ı gerçek bir siteye eklemek için `app/page.tsx` içindeki demo
+  arka planı kaldırıp `<ChatWidget />` bileşenini mevcut sitenizin kök
+  layout'una eklemeniz yeterlidir.
