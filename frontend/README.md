@@ -42,6 +42,7 @@ yıldız simgesine tıklayarak widget'ı açın.
 ## Yapı
 
 ```
+app/admin/page.tsx       admin sayfası
 app/
   layout.tsx        Font yükleme, genel <html> iskeleti, Huna AI metadata
   page.tsx           Demo arka plan (kurumun kendi sitesi) + <ChatWidget />
